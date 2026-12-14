@@ -53,10 +53,6 @@
     {
       "name": "KINGSFORD SARFO",
       "code": "MP01"
-    },
-    {
-      "name": "BENJAMIN SARPONG",
-      "code": "MP02"
     }
   ],
   "7": [
@@ -115,6 +111,10 @@
     {
       "name": "KINGSFORD SARFO",
       "code": "FMF02"
+    },
+    {
+      "name": "BENJAMIN SARPONG",
+      "code": "MI01"
     }
   ],
   "12": [
