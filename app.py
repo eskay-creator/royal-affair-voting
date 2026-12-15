@@ -142,6 +142,16 @@ def voting_is_open():
     now, opens, closes = voting_window()
     return opens <= now < closes, now, opens, closes
 
+
+def payments_enabled():
+    """Whether new paid votes may be initiated."""
+    return os.getenv("PAYMENTS_ENABLED", "true").strip().lower() in ("1", "true", "yes", "on")
+
+
+def voting_unavailable_message():
+    return ("Voting is temporarily unavailable. Please check back later. "
+            "We apologise for any inconvenience. - THE ROYAL AFFAIR 2026")
+
 def load_nominees():
     try:
         with open("nominees.json", "r", encoding="utf-8") as f:
@@ -293,6 +303,7 @@ def health():
     return jsonify({"status": "online", "database": "upstash_redis",
         "redis_status": redis_status,
         "vote_recording": "manual review required",
+        "payments_enabled": payments_enabled(),
         "paystack_key_present": bool(key),
         "paystack_key_mode": mode}), 200
 
@@ -440,6 +451,8 @@ def ussd_callback():
             SESSIONS.pop(session_id, None)
             return reply(payload, "Thank you. Goodbye.", False)
         if user_data == "1":
+            if not payments_enabled():
+                return reply(payload, voting_unavailable_message(), False)
             opened, now, opens, closes = voting_is_open()
             if not opened:
                 if now < opens:
@@ -582,6 +595,9 @@ def ussd_callback():
         return reply(payload, f"PAYMENT STATUS UNCLEAR\n{detail}\nDo not retry immediately. Check your wallet. Ref: {reference}", False)
 
     if stage == "phone":
+        if not payments_enabled():
+            SESSIONS.pop(session_id, None)
+            return reply(payload, voting_unavailable_message(), False)
         phone = normalize_ghana_phone(user_data)
         if not phone:
             return reply(payload, "Invalid Ghana phone number. Enter 10 digits, e.g. 0241234567.")
